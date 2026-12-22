@@ -62,6 +62,9 @@ jobs:
         # jpackage learns the WiX 4+ CLI.
         include:
           - { os: macos-15,         arch: arm64, family: macos,          tasks: "packageReleaseDmg" }
+          # Intel Macs get a DMG assembled on an Intel runner: jpackage bundles the x64 JDK it
+          # runs on. It ships without the Rust-built Arti, so Tor there is external only.
+          - { os: macos-15-intel,   arch: x64,   family: macos,          tasks: "packageReleaseDmg" }
           - { os: windows-latest,   arch: x64,   family: windows,        tasks: "packageReleaseMsi createReleaseDistributable" }
           - { os: windows-11-arm,   arch: arm64, family: windows,        tasks: "createReleaseDistributable" }
           - { os: ubuntu-latest,    arch: x64,   family: linux,          tasks: "packageReleaseDeb packageReleaseRpm" }

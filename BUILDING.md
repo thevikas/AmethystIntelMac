@@ -178,8 +178,9 @@ Compress-Archive -Path desktopApp\build\compose\binaries\main-release\app\Amethy
 ```
 
 Cross-platform architecture note: **`jpackage` cannot cross-compile**. An Intel
-DMG must be built on `macos-13` (x64); an ARM DMG must be built on `macos-14`
-or later. CI runs both.
+DMG must be built with an x64 JDK on an Intel runner (CI uses `macos-15-intel`);
+an ARM DMG must be built on `macos-14` or later. CI runs both. The Intel DMG ships
+without Arti, so it has no built-in Tor and uses external Tor.
 
 ---
 
@@ -378,16 +379,16 @@ one pipeline. The Quartz library releases from its own repo
 
 3. **Wait** for the `Create Release Assets` workflow to finish (~25–30 min).
 
-4. **Verify** — the GH Release should hold **49 assets**:
-   - **14 desktop**, one per matrix leg × format:
-     - macOS arm64: `dmg` (1)
+4. **Verify** — the GH Release should hold **50 assets**:
+   - **15 desktop**, one per matrix leg × format:
+     - macOS arm64 / x64: `dmg` (2; the x64 DMG has no built-in Tor)
      - Windows x64: `msi` + portable `zip` (2)
      - Windows arm64: portable `zip` only (1) — **no arm64 MSI**, see below
      - Linux x64 / arm64: `deb` + `rpm` (4)
      - Linux-portable x64 / arm64: `AppImage` + `tar.gz` + `flatpak` (6)
 
-     There is **no Intel/x64 macOS DMG** — `jpackage` cannot cross-compile
-     and no Intel runner leg is configured, so macOS ships arm64-only.
+     macOS x64 is assembled on an Intel runner because `jpackage` cannot cross-compile;
+     it ships without the Arti library, so Tor there is external only.
      There is **no Windows arm64 MSI**: `jpackage --type msi` shells out to
      WiX 3's `heat`/`candle`/`light`, and the `windows-11-arm` runner image
      ships no WiX (`windows-latest` has WiX 3.14 preinstalled, which is why
@@ -673,7 +674,7 @@ that is needed.
 > The first submission is a **new-cask** PR, which is a different flow:
 
 ```bash
-# 1. Scaffold from the published DMG (macOS arm64 — there is no Intel DMG)
+# 1. Scaffold from the published DMG (macOS arm64; the Intel DMG has no built-in Tor)
 brew create --cask \
   https://github.com/vitorpamplona/amethyst/releases/download/v1.14.0/amethyst-desktop-1.14.0-macos-arm64.dmg \
   --set-name amethyst-nostr
@@ -1078,13 +1079,10 @@ On any incident:
 
 ### macOS Intel runner retirement
 
-GitHub's `macos-13` runner will eventually be deprecated. Monitor
-<https://docs.github.com/en/actions/using-github-hosted-runners/about-github-hosted-runners>
-for the deprecation date. When it hits:
-
-1. Drop the `macos-13` matrix entry from `.github/workflows/create-release.yml`
-2. Add a cross-arch build step on `macos-14` using a bundled x64 JDK + `jpackage --mac-signing-prefix` shenanigans, OR accept that only Apple Silicon DMGs ship and direct Intel users to `winget` on a Parallels VM or to rebuild from source.
-3. Update README install matrix to reflect the change.
+The Intel DMG is built on GitHub's `macos-15-intel` runner because `jpackage` cannot
+cross-compile. If that label is retired, replace it with the current Intel label or a
+self-hosted Intel Mac; without one, drop the x64 leg and remove the Intel row from the
+README install matrix. The x64 package has no Arti library and therefore no built-in Tor.
 
 ### Homebrew main-cask rejects unsigned app (post-Sept 1 2026)
 

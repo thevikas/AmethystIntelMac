@@ -242,7 +242,7 @@ private fun TorEngineTile(
         icon = MaterialSymbols.Security,
         title = Res.string.use_internal_tor,
         description = Res.string.use_internal_tor_explainer,
-        options = torEngineChoices(LocalAppPlatform.current.supportsExternalTor),
+        options = torEngineChoices(LocalAppPlatform.current.supportsInternalTor, LocalAppPlatform.current.supportsExternalTor),
         labelRes = { it.resourceId },
         selected = torType,
         onSelect = { torSettings.torType.tryEmit(it) },

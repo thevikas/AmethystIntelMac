@@ -383,6 +383,9 @@ The files keep the Android name because they export the same JNI symbols
 (`Java_com_vitorpamplona_amethyst_ui_tor_ArtiNative_*`). The linux-x64 one doubles as the library
 Android's JVM unit tests load (`TorArtiNativeIntegrationTest`).
 
+There is no `macos-x64/` library: the Intel macOS DMG ships without built-in Tor and uses the
+user's external Tor SOCKS port. `verifyDesktopArti` accepts that one missing folder.
+
 ### Building
 
 Each library is built on its own OS, never cross-compiled: the C code inside (ring, SQLite, zstd)

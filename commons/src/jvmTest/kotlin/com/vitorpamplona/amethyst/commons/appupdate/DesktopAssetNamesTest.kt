@@ -30,6 +30,7 @@ class DesktopAssetNamesTest {
     @Test
     fun readsEveryNameTheReleaseWorkflowWrites() {
         assertEquals(DesktopPackage.DMG to "darwin-arm64", classify("amethyst-desktop-1.21.0-macos-arm64.dmg"))
+        assertEquals(DesktopPackage.DMG to "darwin-x86_64", classify("amethyst-desktop-1.21.0-macos-x64.dmg"))
         assertEquals(DesktopPackage.MSI to "windows-x86_64", classify("amethyst-desktop-1.21.0-windows-x64.msi"))
         assertEquals(DesktopPackage.WINDOWS_ZIP to "windows-x86_64", classify("amethyst-desktop-1.21.0-windows-x64.zip"))
         assertEquals(DesktopPackage.WINDOWS_ZIP to "windows-aarch64", classify("amethyst-desktop-1.21.0-windows-arm64.zip"))

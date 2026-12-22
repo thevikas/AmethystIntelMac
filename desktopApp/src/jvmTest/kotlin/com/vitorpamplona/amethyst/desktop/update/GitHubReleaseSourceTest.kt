@@ -52,10 +52,16 @@ class GitHubReleaseSourceTest {
         assertNull(GitHubReleaseSource.parse(release("v1.21.0-rc1", prerelease = true), "1.20.0", "linux-x86_64"))
     }
 
-    /** No build for this machine (an Intel Mac; the release has only the arm64 DMG): nothing to offer. */
+    /** No build for this machine (a release with only the arm64 DMG): nothing to offer. */
     @Test
     fun ignoresAReleaseWithNoBuildForThePlatform() {
         assertNull(GitHubReleaseSource.parse(release("v1.21.0"), "1.20.0", "darwin-x86_64"))
         assertEquals("1.21.0", GitHubReleaseSource.parse(release("v1.21.0"), "1.20.0", "darwin-arm64")?.version)
+    }
+
+    @Test
+    fun offersAnIntelMacItsOwnDmg() {
+        val json = release("v1.21.0", files = listOf("macos-arm64.dmg", "macos-x64.dmg"))
+        assertEquals("1.21.0", GitHubReleaseSource.parse(json, "1.20.0", "darwin-x86_64")?.version)
     }
 }

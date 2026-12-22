@@ -205,7 +205,7 @@ fun PrivacySettingsBody(dialogViewModel: TorDialogViewModel) {
             Text(stringRes(Res.string.tor_not_available_on_this_device))
             return@Column
         }
-        val engines = torEngineChoices(LocalAppPlatform.current.supportsExternalTor)
+        val engines = torEngineChoices(LocalAppPlatform.current.supportsInternalTor, LocalAppPlatform.current.supportsExternalTor)
         SettingsRow(
             Res.string.use_internal_tor,
             Res.string.use_internal_tor_explainer,
@@ -373,5 +373,15 @@ fun SwitchSettingsRow(
     }
 }
 
-/** The Tor engines to offer: every [TorType], less EXTERNAL where no app can lend a SOCKS port. */
-fun torEngineChoices(supportsExternalTor: Boolean): List<TorType> = if (supportsExternalTor) TorType.entries else TorType.entries.filter { it != TorType.EXTERNAL }
+/**
+ * The Tor engines to offer: every [TorType] this build can carry out. A package without the
+ * bundled Tor engine ([supportsInternalTor] false) leaves INTERNAL out rather than offering a
+ * choice that would silently resolve to OFF.
+ */
+fun torEngineChoices(
+    supportsInternalTor: Boolean,
+    supportsExternalTor: Boolean,
+): List<TorType> =
+    TorType.entries.filter {
+        (it != TorType.INTERNAL || supportsInternalTor) && (it != TorType.EXTERNAL || supportsExternalTor)
+    }

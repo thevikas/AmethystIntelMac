@@ -268,6 +268,10 @@ abstract class BuildMacVideoPlayer
         @get:Input
         abstract val jdkHome: Property<String>
 
+        // os.arch of the JVM packaging the app: the player is loaded by that JVM, not by a universal binary.
+        @get:Input
+        abstract val hostArch: Property<String>
+
         @get:OutputDirectory
         abstract val output: DirectoryProperty
 
@@ -279,13 +283,19 @@ abstract class BuildMacVideoPlayer
                 "native/macos-video-player is ComposeMediaPlayer $vendored, the app depends on ${libraryVersion.get()}: " +
                     "update it or drop it (see its README)"
             }
+            val arch =
+                when (hostArch.get()) {
+                    "aarch64", "arm64" -> "arm64"
+                    "amd64", "x86_64" -> "x86_64"
+                    else -> throw GradleException("Unsupported macOS architecture for the video player: ${hostArch.get()}")
+                }
             val out = output.get().asFile.apply { mkdirs() }
-            val target = "arm64-apple-macosx14.0"
+            val target = "$arch-apple-macosx14.0"
             val bridge = File(temporaryDir, "jni_bridge.o")
             val jdk = jdkHome.get()
             exec.exec {
                 commandLine(
-                    "clang", "-c", "-arch", "arm64", "-target", target,
+                    "clang", "-c", "-arch", arch, "-target", target,
                     "-I$jdk/include", "-I$jdk/include/darwin",
                     File(dir, "jni_bridge.c").path, "-o", bridge.path,
                 )
@@ -308,6 +318,7 @@ val buildMacVideoPlayer =
         sources.set(layout.projectDirectory.dir("native/macos-video-player"))
         libraryVersion.set(libs.versions.composemediaplayer.get())
         jdkHome.set(System.getProperty("java.home"))
+        hostArch.set(System.getProperty("os.arch"))
         output.set(layout.buildDirectory.dir("macVideoPlayer"))
         onlyIf { isMacHost }
     }
@@ -658,15 +669,21 @@ val hostArtiLibrary =
 val verifyDesktopArti =
     tasks.register("verifyDesktopArti") {
         group = "verification"
-        description = "Fail if the package being built has no Arti library for this OS and CPU."
+        description = "Fail if the package being built has no Arti library for this OS and CPU, except Intel macOS which ships external Tor only."
         val library = hostArtiLibrary.asFile
         doLast {
             if (!library.isFile) {
-                throw GradleException(
-                    "No Arti library for $composeHostOs-$composeHostArch at $library: the package would ship without Tor.\n" +
-                        "Build it on this platform with tools/arti-build/build-arti-desktop.sh, or take it from the " +
-                        "build-arti-desktop workflow's artifacts (tools/arti-build/README.md, \"Desktop\").",
-                )
+                // The Intel DMG ships without the Rust Arti build: its Tor is the user's own SOCKS proxy
+                // (DesktopTor.hasBuiltInTor is false and the Tor settings leave the built-in engine out).
+                if (composeHostOs == "macos" && composeHostArch == "x64") {
+                    logger.lifecycle("No Arti library for macos-x64: this package ships without built-in Tor; external Tor remains available.")
+                } else {
+                    throw GradleException(
+                        "No Arti library for $composeHostOs-$composeHostArch at $library: the package would ship without Tor.\n" +
+                            "Build it on this platform with tools/arti-build/build-arti-desktop.sh, or take it from the " +
+                            "build-arti-desktop workflow's artifacts (tools/arti-build/README.md, \"Desktop\").",
+                    )
+                }
             }
         }
     }

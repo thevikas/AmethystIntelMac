@@ -40,9 +40,10 @@ object DesktopTor {
     private const val TAG = "DesktopTor"
 
     /**
-     * Whether this build carries Arti for this OS and CPU. A release always does
-     * (`verifyDesktopArti` fails packaging without it); a dev build on a host whose library is not
-     * committed yet does not, and then runs with the built-in Tor off, as a non-Mac iOS build does.
+     * Whether this build carries Arti for this OS and CPU. Every release except Intel macOS does
+     * (`verifyDesktopArti` fails packaging without it there); Intel macOS has no library, as does a
+     * dev build on a host whose library is not committed yet. Those run with the built-in Tor off
+     * and offer only external Tor.
      */
     val hasBuiltInTor: Boolean by lazy {
         (bundledArtiLibrary() != null).also { found ->

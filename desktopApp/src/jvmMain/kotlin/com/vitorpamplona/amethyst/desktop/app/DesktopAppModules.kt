@@ -274,9 +274,10 @@ class DesktopAppModules(
         runBlocking { UiSettingsStore(sharedSettingsStore).save(uiPrefs.toSettings()) }
     }
 
-    // A dev build on a host whose Arti library is not committed yet has no built-in Tor
-    // (DesktopTor.hasBuiltInTor): a stored "internal" then runs with Tor off rather than waiting on
-    // an engine that is not there. "External" (the user's own Tor or Orbot SOCKS port) always works.
+    // An Intel macOS package, and a dev build on a host whose Arti library is not committed yet,
+    // has no built-in Tor (DesktopTor.hasBuiltInTor): a stored "internal" then runs with Tor off
+    // rather than waiting on an engine that is not there. "External" (the user's own Tor or Orbot
+    // SOCKS port) always works.
     val torPrefs: TorSettingsStore =
         TorSettingsStore(
             (runBlocking { TorSettingsStore.torPreferences(sharedSettingsStore) } ?: TorSettings())

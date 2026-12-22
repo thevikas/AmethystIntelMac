@@ -258,6 +258,13 @@ interface AppPlatform {
     val supportsTor: Boolean get() = true
 
     /**
+     * Whether this front end carries its own Tor engine. A desktop package without the bundled
+     * Arti library (Intel macOS) turns this off; the Tor settings then leave "internal" out and
+     * offer only Off and External Tor.
+     */
+    val supportsInternalTor: Boolean get() = supportsTor
+
+    /**
      * Whether another app can lend this one a SOCKS port to route through (Orbot on Android and the
      * desktop). Where it can't (iOS, where Orbot is a VPN rather than a proxy), the Tor engine choice
      * leaves "external" out and a stored one runs the built-in Tor

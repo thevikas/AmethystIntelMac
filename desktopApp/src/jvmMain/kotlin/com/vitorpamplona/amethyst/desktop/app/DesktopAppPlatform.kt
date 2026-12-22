@@ -64,6 +64,7 @@ import com.vitorpamplona.amethyst.desktop.napplet.HeldPaperSession
 import com.vitorpamplona.amethyst.desktop.napplet.InlineNappletPane
 import com.vitorpamplona.amethyst.desktop.platform.WaylandDisplay
 import com.vitorpamplona.amethyst.desktop.spellcheck.DesktopSpellCheck
+import com.vitorpamplona.amethyst.desktop.tor.DesktopTor
 import com.vitorpamplona.amethyst.desktop.ui.qrcode.DesktopQrScannerDialog
 import com.vitorpamplona.quartz.concord.cord02Community.ImagePointer
 import com.vitorpamplona.quartz.nip01Core.core.Event
@@ -99,6 +100,9 @@ class DesktopAppPlatform(
     override val localSignerServer: LocalSignerServerState? = null,
 ) : AppPlatform {
     override val appFlavor: String get() = "desktop"
+
+    // Intel macOS packages ship no Arti: Tor there is the user's own SOCKS proxy.
+    override val supportsInternalTor: Boolean get() = DesktopTor.hasBuiltInTor
 
     // A desktop window is desktop-size: it offers tabs and one window per screen next to the stack.
     override val navigationLayouts: List<NavigationLayoutType>

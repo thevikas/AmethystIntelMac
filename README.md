@@ -40,11 +40,15 @@ height="70">](https://github.com/vitorpamplona/amethyst/releases)
 | OS | CLI install | Direct download |
 |---|---|---|
 | macOS (Apple Silicon) | `brew install --cask amethyst-nostr` | [.dmg arm64](https://github.com/vitorpamplona/amethyst/releases/latest) |
+| macOS (Intel) | — | [.dmg x64](https://github.com/vitorpamplona/amethyst/releases/latest) |
 | Windows 10/11 | `winget install VitorPamplona.Amethyst` | [.msi](https://github.com/vitorpamplona/amethyst/releases/latest) · [.zip portable](https://github.com/vitorpamplona/amethyst/releases/latest) |
 | Debian/Ubuntu | — | [.deb](https://github.com/vitorpamplona/amethyst/releases/latest) |
 | Fedora/RHEL/openSUSE | — | [.rpm](https://github.com/vitorpamplona/amethyst/releases/latest) |
 | Any Linux (Flatpak) | — | [.flatpak](https://github.com/vitorpamplona/amethyst/releases/latest) |
 | Any glibc Linux | — | [AppImage](https://github.com/vitorpamplona/amethyst/releases/latest) · [.tar.gz](https://github.com/vitorpamplona/amethyst/releases/latest) |
+
+The Intel macOS build has no built-in Tor. To use Tor there, run Tor separately and enter its
+SOCKS port in Settings › Privacy Options.
 
 **Linux phones and tablets** (Phosh, Plasma Mobile): take the `linux-arm64.flatpak`, or the
 `aarch64.AppImage` where the distribution uses glibc. postmarketOS, Alpine and Chimera use musl,
